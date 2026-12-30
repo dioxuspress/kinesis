@@ -1,0 +1,17 @@
+[package]
+name = "kinesis-core"
+description = "Zero-ML, zero-async pure-Rust primitives for 5D spatiotemporal video generation (3D Axial RoPE, Flow Shift timestep warping, 4k+1 Causal 3D VAE frame rules & streaming conv_cache chunk plans, deterministic SafeTensors packing, and L4 golden parity gates)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+safetensors.workspace = true
+serde.workspace = true
+serde_json.workspace = true

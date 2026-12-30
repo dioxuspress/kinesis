@@ -1,0 +1,17 @@
+[package]
+name = "kinesis-burn"
+description = "Burn 0.22.1 (Flex pure-Rust SIMD backend) 5D spatiotemporal video generation engine for kinesis (native 5D conv3d with streaming conv_cache, explicit SafeTensors transpose contract, 6D rank-folded Tubelet Unpatchify, SageAttention K/V mean-shift, and calibrated Jev flicker guardrail)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+burn.workspace = true
+kinesis-core.workspace = true
+safetensors.workspace = true

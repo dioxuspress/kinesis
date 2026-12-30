@@ -1,0 +1,17 @@
+[package]
+name = "kinesis-candle"
+description = "Candle 0.11.0 5D spatiotemporal video generation engine for kinesis (temporal-sliced streaming CausalConv3d with conv_cache, Flow Shift, AdaLN-Zero, 3D Axial RoPE, dynamic/merged DiT-LoRA, SageAttention K/V mean-shift, 7D Tubelet Unpatchify, and calibrated Jev flicker guardrail)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+candle-core.workspace = true
+candle-nn.workspace = true
+kinesis-core.workspace = true
