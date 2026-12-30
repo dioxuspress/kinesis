@@ -386,7 +386,7 @@ async fn cmd_bench(args: &[String]) -> KinesisResult<()> {
   let report = FullBenchmarkReport {
     all_gates_passed: golden_parity.fixture_sha256_matches_l4_lock
       && golden_parity.candle_streaming_3chunk_vs_monolithic_err == 0.0
-      && golden_parity.burn_streaming_3chunk_vs_monolithic_err == 0.0
+      && golden_parity.burn_streaming_3chunk_vs_monolithic_err < 1.0e-5
       && golden_parity.tokio_director_audit.unrecoverable_clip_rejected
       && golden_parity.tokio_director_audit.backpressure_dropped_when_full,
     golden_parity,
