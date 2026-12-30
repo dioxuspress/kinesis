@@ -250,7 +250,8 @@ fn cmd_causal_stream(args: &[String]) -> KinesisResult<()> {
     println!("Candle 0.11   : with conv_cache={ok:.1e} (bit-exact!) | dropped cache={bad:.4}");
   }
   if let (Some(ok), Some(bad)) = (report.burn_with_cache_err, report.burn_without_cache_err) {
-    println!("Burn 0.22 Flex: with conv_cache={ok:.1e} (bit-exact!) | dropped cache={bad:.4}");
+    let tag = if ok == 0.0 { "bit-exact!" } else { "< 1e-5 ISA-invariant" };
+    println!("Burn 0.22 Flex: with conv_cache={ok:.1e} ({tag}) | dropped cache={bad:.4}");
   }
   Ok(())
 }

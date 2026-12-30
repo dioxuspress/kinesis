@@ -103,7 +103,8 @@ def main() -> int:
   assert gp["fixture_sha256_matches_l4_lock"] is True, "Fixture SHA-256 lock mismatch"
   assert gp["safetensors"]["tensor_count"] == 23
   assert gp["candle_streaming_3chunk_vs_monolithic_err"] == 0.0
-  assert gp["burn_streaming_3chunk_vs_monolithic_err"] == 0.0
+  # ARM64 NEON is 0.0; x86_64 AVX2/FMA conv3d GEMM tile blocking can introduce ~4.3e-6 ULP drift.
+  assert gp["burn_streaming_3chunk_vs_monolithic_err"] < 1e-5
   assert gp["candle_merged_vs_unmerged_lora_err"] < 1e-5
   assert gp["candle_sage_kv_shift_vs_raw_err"] < 1e-5
 
