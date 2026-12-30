@@ -34,7 +34,7 @@ pub struct KinesisVerificationSummary {
   pub tokio_director_audit: TokioDirectorReport,
 }
 
-pub fn execute_full_verification(
+pub async fn execute_full_verification(
   fixture_path: Option<&Path>,
 ) -> KinesisResult<KinesisVerificationSummary> {
   let loaded = match fixture_path {
@@ -77,13 +77,7 @@ pub fn execute_full_verification(
     )));
   }
 
-  let rt = tokio::runtime::Builder::new_multi_thread()
-    .worker_threads(2)
-    .enable_all()
-    .build()
-    .map_err(|e| KinesisError::Engine(format!("tokio runtime: {e}")))?;
-  let tokio_report = rt.block_on(run_tokio_director_audit(Arc::clone(&candle_engine), fixture))?;
-
+  let tokio_report = run_tokio_director_audit(Arc::clone(&candle_engine), fixture).await?;
   if tokio_report.clean_clip_accepted_attempts != 1
     || tokio_report.flicker_clip_retried_attempts != 2
     || !tokio_report.unrecoverable_clip_rejected
@@ -119,9 +113,9 @@ pub fn execute_full_verification(
 mod tests {
   use super::*;
 
-  #[test]
-  fn test_full_end_to_end_verification_and_director_invariants() -> KinesisResult<()> {
-    let summary = execute_full_verification(None)?;
+  #[tokio::test]
+  async fn test_full_end_to_end_verification_and_director_invariants() -> KinesisResult<()> {
+    let summary = execute_full_verification(None).await?;
     assert!(summary.fixture_sha256_matches_l4_lock);
     assert_eq!(summary.safetensors.tensor_count, 23);
     assert_eq!(summary.candle_streaming_3chunk_vs_monolithic_err, 0.0);

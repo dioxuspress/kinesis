@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint-boundary-test-and-bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy workspace (zero unwrap/expect)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Enforce 4-crate physical dependency boundaries
+        run: |
+          cargo check -p kinesis-core --all-targets
+          cargo check -p kinesis-candle --all-targets
+          cargo check -p kinesis-burn --all-targets
+          python3 - <<'PY'
+          import subprocess, sys
+          checks = {
+            "kinesis-core": ("candle", "burn", "tokio"),
+            "kinesis-candle": ("burn", "tokio"),
+            "kinesis-burn": ("candle", "tokio"),
+          }
+          for pkg, banned in checks.items():
+            tree = subprocess.check_output(
+              ["cargo", "tree", "-p", pkg, "--prefix", "none"], text=True
+            )
+            for dep in banned:
+              if any(line.startswith(dep) for line in tree.splitlines()):
+                sys.exit(f"Boundary violation: {pkg} depends on {dep}")
+          print("4-crate dependency boundaries verified cleanly.")
+          PY
+
+      - name: Run full workspace unit & cross-language golden parity tests
+        run: cargo test --workspace
+
+      - name: Syntax-check Python reference & benchmark scripts
+        run: |
+          python3 -m py_compile reference/python/export_kinesis_rust_fixture.py scripts/run_offline_benchmarks.py
+
+      - name: Run offline parity & microbenchmark verification gate
+        run: python3 scripts/run_offline_benchmarks.py --profile debug --verify-only
+
+      - name: Smoke-test all 7 production CLI subcommands
+        run: |
+          cargo run -p kinesis -- verify-golden
+          cargo run -p kinesis -- safetensors-inspect
+          cargo run -p kinesis -- flow-shift --shift-s 5.0 --steps 8 --frames 49
+          cargo run -p kinesis -- causal-stream --chunk-t 2 --engine both
+          cargo run -p kinesis -- rope-3d --grid-t 6 --grid-h 2 --grid-w 2 --theta 100.0
+          cargo run -p kinesis -- director-audit
+          cargo run -p kinesis -- bench --verify-only
