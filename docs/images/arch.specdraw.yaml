@@ -1,0 +1,210 @@
+version: "1.0"
+meta:
+  slug: "arch"
+  title: "`kinesis` v1.0.0 — Pure-Rust Dual-Engine 5D Spatiotemporal Video Generation"
+  subtitle: "4-Crate Physical-Boundary Workspace (`kinesis-core` · `kinesis-candle` · `kinesis-burn` · `kinesis`): L4 Parity (`< 1e-5`) · Streaming `conv_cache` (`0.0` Drift) · `3D RoPE` · `SageAttention` · `Jev` Director"
+  domain: "5D Spatiotemporal Video Generation & Pure-Rust Inference"
+  stack: "Rust 2024 · Candle 0.11 · Burn 0.22.1 Flex · SafeTensors 0.8 · Tokio 1.49 · CausalConv3d · 3D Axial RoPE · SageAttention"
+  forbidden:
+    - "TODO"
+    - "TBD"
+    - "M2 Max"
+    - "M3 Max"
+theme:
+  preset: "editorial-light"
+canvas:
+  width: 1520
+  padding: 36
+diagram:
+  kind: "arch"
+  layers:
+    - id: "l1_core"
+      name: "Pure Primitives & Formats\n(`kinesis-core` · 0 ML/Tokio)"
+      tone: "blue"
+      height_weight: 1.05
+      nodes:
+        - id: "l4_st"
+          title: "L4 Fixture & `SafeTensors`"
+          subtitle: "SHA-256 Lock · 80.9 KB · 23 Tensors"
+          shape: "database"
+          icon: "rust"
+          col: 0.0
+          span: 3.5
+          featured: true
+        - id: "vae_flow"
+          title: "`4k+1` VAE & `Flow Shift`"
+          subtitle: "s=5.0 Warp · 0.15 μs · 48f Guard"
+          shape: "kernel"
+          icon: "rust"
+          col: 4.25
+          span: 3.5
+          featured: true
+        - id: "rope_3d"
+          title: "`3D Axial RoPE` `[T,H,W]`"
+          subtitle: "Axes [4,2,2] · 0.94 μs · 1.2e-7 Norm"
+          shape: "cache"
+          icon: "rust"
+          col: 8.5
+          span: 3.5
+          featured: true
+    - id: "l2_engines"
+      name: "Isolated Dual 5D Engines\n(`kinesis-candle` · `kinesis-burn`)"
+      tone: "amber"
+      height_weight: 1.08
+      nodes:
+        - id: "candle_stem"
+          title: "`Candle 0.11` Sliced `Conv3d`"
+          subtitle: "k_{T} 2D Slices + conv_cache · 0.0 Err"
+          shape: "kernel"
+          icon: "llm"
+          col: 0.0
+          span: 3.5
+          featured: true
+        - id: "dit_sage"
+          title: "`AdaLN-Zero` · `LoRA` · `Sage`"
+          subtitle: "K/V Mean-Shift 3.2e-6 · Hot-Swap"
+          shape: "card"
+          icon: "llm"
+          col: 4.25
+          span: 3.5
+          featured: true
+        - id: "burn_flex"
+          title: "`Burn 0.22.1` Flex 5D `conv3d`"
+          subtitle: "6D Unpatch · 226.9 μs · 0.0 Stream"
+          shape: "kernel"
+          icon: "gpu"
+          col: 8.5
+          span: 3.5
+          featured: true
+    - id: "l3_decode"
+      name: "Tubelet Unpatchify & Guardrail\n(Velocity Step & `Jev`)"
+      tone: "purple"
+      height_weight: 1.05
+      nodes:
+        - id: "unpatch_7d"
+          title: "7D Tubelet Unpatchify"
+          subtitle: "5D v_{pred} 4.05e-6 · Euler Step"
+          shape: "queue"
+          icon: "agent"
+          col: 0.0
+          span: 3.5
+          featured: true
+        - id: "lap_flicker"
+          title: "2nd-Order Flicker Energy"
+          subtitle: "|z_{t+2} - 2z_{t+1} + z_{t}| + RMSNorm"
+          shape: "kernel"
+          icon: "rust"
+          col: 4.25
+          span: 3.5
+        - id: "jev_gate"
+          title: "Calibrated `Jev` (T^{*}=2.55)"
+          subtitle: "Clean 2.445 · Flicker 0.187 · τ=1.32"
+          shape: "gateway"
+          icon: "auth"
+          col: 8.5
+          span: 3.5
+          featured: true
+    - id: "l4_serving"
+      name: "Async Director & CLI\n(`kinesis` · `Tokio 1.49`)"
+      tone: "teal"
+      height_weight: 1.05
+      nodes:
+        - id: "tokio_bp"
+          title: "`Tokio` Bounded `mpsc`"
+          subtitle: "Semaphore(2) · Non-Blocking Drop"
+          shape: "gateway"
+          icon: "api"
+          col: 0.0
+          span: 3.5
+          featured: true
+        - id: "auto_retry"
+          title: "Auto-Resample Director"
+          subtitle: "Flicker -> Fallback Seed -> 2.444"
+          shape: "card"
+          icon: "observability"
+          col: 4.25
+          span: 3.5
+          featured: true
+        - id: "cli_ci"
+          title: "`kinesis` 7-Cmd CLI & CI"
+          subtitle: "3.83 MiB Binary · 12/12 Tests"
+          shape: "card"
+          icon: "terminal"
+          col: 8.5
+          span: 3.5
+          featured: true
+  edges:
+    - from: "l4_st"
+      to: "candle_stem"
+      label: "23 F32 Tensors"
+      kind: "main"
+      step: 1
+    - from: "candle_stem"
+      to: "dit_sage"
+      label: "5D Streaming Stem"
+      kind: "main"
+      step: 2
+    - from: "dit_sage"
+      to: "unpatch_7d"
+      label: "3D RoPE + Sage"
+      kind: "main"
+      step: 3
+    - from: "unpatch_7d"
+      to: "lap_flicker"
+      label: "5D z_{denoised}"
+      kind: "main"
+      step: 4
+    - from: "lap_flicker"
+      to: "jev_gate"
+      label: "Pooled + Flicker"
+      kind: "main"
+      step: 5
+    - from: "jev_gate"
+      to: "auto_retry"
+      label: "S_{Jev} >= 1.32"
+      kind: "main"
+      step: 6
+    - from: "auto_retry"
+      to: "cli_ci"
+      label: "10 Parity Gates"
+      kind: "main"
+      step: 7
+    - from: "vae_flow"
+      to: "dit_sage"
+      label: "t_{shift} & Chunks"
+      kind: "normal"
+    - from: "rope_3d"
+      to: "burn_flex"
+      label: "3D Cos/Sin Tables"
+      kind: "normal"
+    - from: "burn_flex"
+      to: "cli_ci"
+      label: "8.46e-6 Parity"
+      kind: "dashed"
+      corridor: "right"
+      from_side: "right"
+      to_side: "right"
+    - from: "tokio_bp"
+      to: "auto_retry"
+      label: "Async Dispatch"
+      kind: "normal"
+    - from: "unpatch_7d"
+      to: "tokio_bp"
+      label: "Clip Submit"
+      kind: "dashed"
+    - from: "l4_st"
+      to: "tokio_bp"
+      label: "Tamper / Burst Reject"
+      kind: "error"
+      corridor: "left"
+      from_side: "left"
+      to_side: "left"
+  legend:
+    - kind: "main"
+      label: "Primary: SafeTensors -> Conv3d -> DiT + Sage -> Unpatch -> Jev -> CLI"
+    - kind: "normal"
+      label: "Flow Shift, 4k+1 Plan, 3D RoPE & Dispatch"
+    - kind: "dashed"
+      label: "Burn 0.22 Flex Parity & Clip Submit"
+    - kind: "error"
+      label: "Fail-Closed: Tamper, Flicker & Backpressure"
